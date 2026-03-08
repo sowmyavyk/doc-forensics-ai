@@ -223,26 +223,29 @@ class KnowledgeService:
         
         expected_text_regions = template.layout.text_regions_expected
         actual_text_regions = len(layout_result.text_regions)
-        if abs(actual_text_regions - expected_text_regions) > 5:
-            mismatches.append(
-                f"Text region count mismatch: expected ~{expected_text_regions}, got {actual_text_regions}"
-            )
+        
+        if actual_text_regions > 0:
+            ratio = actual_text_regions / expected_text_regions
+            if ratio < 0.3:
+                mismatches.append(
+                    f"Text region count very low: expected ~{expected_text_regions}, got {actual_text_regions}"
+                )
+                score -= 0.2
+        else:
+            mismatches.append("No text regions detected")
             score -= 0.3
         
         if template.layout.logo_position and not layout_result.logo_regions:
-            mismatches.append("Logo not detected")
-            score -= 0.4
+            mismatches.append("Logo not detected in expected region")
+            score -= 0.15
         
         if template.layout.watermark_expected:
-            score -= 0.2
-            mismatches.append("Watermark validation not implemented")
+            score -= 0.05
+            mismatches.append("Watermark check not implemented (informational only)")
         
-        expected_zones = template.layout.allowed_handwriting_zones
-        actual_handwriting = len(layout_result.handwritten_regions)
-        
-        if not expected_zones and actual_handwriting > 0:
-            mismatches.append("Unexpected handwritten regions found")
-            score -= 0.3
+        if detected_type == DocumentType.AADHAR_CARD:
+            if len(layout_result.logo_regions) >= 1:
+                score += 0.1
         
         score = max(0.0, min(score, 1.0))
         

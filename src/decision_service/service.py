@@ -13,7 +13,7 @@ logger = get_logger(__name__)
 
 class DecisionService:
     def __init__(self):
-        self.config = get_config().decision_service()
+        self.config = get_config().decision_service
         self.weights = self.config.weights
         self.threshold = self.config.rejection_threshold
 

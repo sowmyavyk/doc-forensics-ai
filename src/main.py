@@ -1,8 +1,10 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Optional
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from src.common.core.config import get_config
@@ -57,6 +59,11 @@ class AnalyzeResponse(BaseModel):
 @app.get("/health")
 async def health_check():
     return {"status": "healthy", "service": "doccheck"}
+
+
+@app.get("/")
+async def index():
+    return FileResponse(Path(__file__).parent.parent / "index.html")
 
 
 @app.post("/upload", response_model=dict)

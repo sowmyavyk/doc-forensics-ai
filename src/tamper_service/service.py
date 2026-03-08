@@ -99,17 +99,15 @@ class TamperService:
         return min(anomaly_score, 1.0)
 
     def _noise_analysis(self, img: np.ndarray) -> float:
-        gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+        gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY).astype(np.float32)
         
-        noise_map = np.zeros_like(gray, dtype=np.float32)
+        kernel = np.ones((3, 3)) / 9
+        local_mean = cv2.filter2D(gray, -1, kernel)
+        local_var = cv2.filter2D(gray**2, -1, kernel) - local_mean**2
+        local_std = np.sqrt(np.maximum(local_var, 0))
         
-        for i in range(1, gray.shape[0] - 1):
-            for j in range(1, gray.shape[1] - 1):
-                local_std = np.std(gray[i-1:i+2, j-1:j+2].astype(np.float32))
-                noise_map[i, j] = local_std
-        
-        noise_mean = np.mean(noise_map)
-        noise_std = np.std(noise_map)
+        noise_mean = np.mean(local_std)
+        noise_std = np.std(local_std)
         
         noise_anomaly = 1.0 if noise_std > noise_mean * 0.5 else noise_std / (noise_mean + 1e-6)
         
@@ -202,18 +200,20 @@ class TamperService:
         frequency_score = 0.0
         if self.config.frequency_analysis_enabled:
             frequency_score = self._frequency_analysis(img)
-            texture_anomaly_score = (texture_anomaly_score + frequency_score) / 2
+            texture_anomaly_score = min((texture_anomaly_score + frequency_score) / 2, 1.0)
         
         noise_score = self._noise_analysis(img)
         color_consistency = self._color_consistency_check(img)
         
-        combined_anomaly = (
+        combined_anomaly = min(
             texture_anomaly_score * 0.4 +
             noise_score * 0.3 +
-            (1 - color_consistency) * 0.3
+            (1 - color_consistency) * 0.3,
+            1.0
         )
         
         tamper_confidence = max(tamper_confidence, combined_anomaly)
+        tamper_confidence = min(tamper_confidence, 1.0)
         
         result = TamperResult(
             tamper_confidence=tamper_confidence,

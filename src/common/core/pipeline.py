@@ -20,12 +20,12 @@ class PipelineOrchestrator:
     def __init__(self):
         self.config = get_config()
         
-        from src.document-service.service import DocumentService
-        from src.scanner-service.service import ScannerService
-        from src.layout-service.service import LayoutService
-        from src.tamper-service.service import TamperService
-        from src.knowledge-service.service import KnowledgeService
-        from src.decision-service.service import DecisionService
+        from src.document_service.service import DocumentService
+        from src.scanner_service.service import ScannerService
+        from src.layout_service.service import LayoutService
+        from src.tamper_service.service import TamperService
+        from src.knowledge_service.service import KnowledgeService
+        from src.decision_service.service import DecisionService
         
         self.document_service = DocumentService()
         self.scanner_service = ScannerService()

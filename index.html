@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DocCheck - Upload</title>
+    <style>
+        body { font-family: Arial; max-width: 600px; margin: 50px auto; padding: 20px; }
+        .result { margin-top: 20px; padding: 15px; border-radius: 5px; }
+        .approved { background: #d4edda; border: 1px solid #c3e6cb; }
+        .rejected { background: #f8d7da; border: 1px solid #f5c6cb; }
+    </style>
+</head>
+<body>
+    <h1>DocCheck - Document Upload</h1>
+    <form id="uploadForm">
+        <input type="file" name="file" accept="image/*,.pdf" required>
+        <button type="submit">Upload & Analyze</button>
+    </form>
+    <div id="result"></div>
+
+    <script>
+        document.getElementById('uploadForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = 'Uploading...';
+
+            try {
+                const uploadRes = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const uploadData = await uploadRes.json();
+                
+                resultDiv.innerHTML = 'Analyzing...';
+                
+                const analyzeRes = await fetch('/analyze/' + uploadData.document_id, {
+                    method: 'POST'
+                });
+                const analyzeData = await analyzeRes.json();
+                
+                const statusClass = analyzeData.status === 'approved' ? 'approved' : 'rejected';
+                resultDiv.innerHTML = `
+                    <div class="result ${statusClass}">
+                        <h3>Status: ${analyzeData.status.toUpperCase()}</h3>
+                        <p>Morph Score: ${(analyzeData.morph_score * 100).toFixed(1)}%</p>
+                        <p>Document Type: ${analyzeData.document_type}</p>
+                        <p>Processing Time: ${analyzeData.processing_time_ms}ms</p>
+                        ${analyzeData.detected_issues.length ? '<h4>Issues:</h4><ul>' + 
+                            analyzeData.detected_issues.map(i => `<li>${i}</li>`).join('') + '</ul>' : ''}
+                    </div>
+                `;
+            } catch (err) {
+                resultDiv.innerHTML = 'Error: ' + err.message;
+            }
+        };
+    </script>
+</body>
+</html>
