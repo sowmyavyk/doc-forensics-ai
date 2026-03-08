@@ -1,0 +1,64 @@
+app:
+  name: "DocCheck"
+  version: "1.0.0"
+  environment: "production"
+  debug: false
+
+server:
+  host: "0.0.0.0"
+  port: 8000
+  workers: 4
+  reload: false
+
+document_service:
+  max_file_size_mb: 50
+  allowed_formats: ["jpg", "jpeg", "png", "pdf", "webp"]
+  storage_path: "./data/uploads"
+
+scanner_service:
+  min_resolution: 300
+  target_resolution: 600
+  edge_detection_threshold: 100
+  perspective_correction_enabled: true
+
+layout_service:
+  model_name: "microsoft/layoutlmv3-base"
+  confidence_threshold: 0.7
+  text_detection_enabled: true
+  handwritten_detection_enabled: true
+
+tamper_service:
+  model_path: "./models/tamper_detector.pt"
+  confidence_threshold: 0.5
+  texture_analysis_enabled: true
+  frequency_analysis_enabled: true
+
+knowledge_service:
+  data_path: "./data/knowledge_base"
+  cache_ttl_seconds: 3600
+
+decision_service:
+  weights:
+    tamper_model: 0.35
+    texture_anomaly: 0.25
+    ocr_alignment_error: 0.20
+    logo_mismatch: 0.10
+    watermark_mismatch: 0.10
+  rejection_threshold: 0.6
+
+ml:
+  device: "cuda"
+  batch_size: 8
+  num_workers: 4
+
+logging:
+  level: "INFO"
+  format: "json"
+  output: "stdout"
+
+sentry:
+  dsn: ""
+  environment: "production"
+
+database:
+  url: "sqlite:///./data/doccheck.db"

@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  doccheck:
+    build: .
+    container_name: doccheck-api
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_ENV=production
+      - DEBUG=false
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 4G
+        reservations:
+          cpus: '1'
+          memory: 2G
+
+  doccheck-worker:
+    build: .
+    container_name: doccheck-worker
+    command: ["python", "-m", "src.worker"]
+    environment:
+      - APP_ENV=production
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+    depends_on:
+      - doccheck
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 2G
