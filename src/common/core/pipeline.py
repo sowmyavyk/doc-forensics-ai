@@ -39,6 +39,7 @@ class PipelineOrchestrator:
         from src.ocr_service.service import OCRService
         from src.signature_service.service import SignatureVerificationService
         from src.forensic_service.service import ForensicReportService
+        from src.template_service.service import TemplateAnalyzer, TemplateTrainer
         
         # Initialize services
         self.document_service = DocumentService()
@@ -48,6 +49,7 @@ class PipelineOrchestrator:
         self.ocr_service = OCRService()
         self.signature_service = SignatureVerificationService()
         self.forensic_service = ForensicReportService()
+        self.template_analyzer = TemplateAnalyzer(TemplateTrainer())
         
         logger.info("pipeline_orchestrator_initialized")
     

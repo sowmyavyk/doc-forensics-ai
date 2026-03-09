@@ -87,7 +87,7 @@ class TextTamperingDetector:
     def __init__(self):
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
     
-    def analyze(self, image_path: str, ocr_words: List, template_features: Dict = None) -> List[Anomaly text regions for tampering]:
+    def analyze(self, image_path: str, ocr_words: List, template_features: Dict = None) -> List[Anomaly]:
         """Analyze"""
         anomalies = []
         

@@ -9,7 +9,7 @@ import cv2
 import numpy as np
 import hashlib
 from pathlib import Path
-from typing import Optional, list, Tuple
+from typing import Optional, List, Tuple
 from dataclasses import dataclass, field
 from collections import defaultdict
 import json
