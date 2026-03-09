@@ -22,3 +22,6 @@ pyyaml>=6.0.2
 orjson>=3.10.7
 aiofiles>=24.1.0
 pyyaml>=6.0
+easyocr>=1.7.0
+ultralytics>=8.0.0
+deepdoctection>=0.4.0

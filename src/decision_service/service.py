@@ -22,6 +22,7 @@ class DecisionService:
         tamper_result: any,
         ocr_result: any,
         layout_result: any,
+        structure_result: any = None,
     ) -> MorphScoreResult:
         tamper_model_score = tamper_result.tamper_confidence if tamper_result else 0.0
         
@@ -39,12 +40,21 @@ class DecisionService:
         
         watermark_mismatch_score = 0.0
         
+        structure_anomaly_score = 0.0
+        template_confidence_score = 0.0
+        if structure_result:
+            structure_anomaly_score = structure_result.anomaly_score
+            template_confidence_score = 1.0 - structure_result.template_confidence
+        
+        weights = self.weights
         morph_score = (
-            self.weights["tamper_model"] * tamper_model_score +
-            self.weights["texture_anomaly"] * texture_anomaly_score +
-            self.weights["ocr_alignment_error"] * ocr_alignment_error_score +
-            self.weights["logo_mismatch"] * logo_mismatch_score +
-            self.weights["watermark_mismatch"] * watermark_mismatch_score
+            weights.get("tamper_model", 0.35) * tamper_model_score +
+            weights.get("texture_anomaly", 0.25) * texture_anomaly_score +
+            weights.get("ocr_alignment_error", 0.15) * ocr_alignment_error_score +
+            weights.get("logo_mismatch", 0.10) * logo_mismatch_score +
+            weights.get("watermark_mismatch", 0.05) * watermark_mismatch_score +
+            weights.get("structure_anomaly", 0.20) * structure_anomaly_score +
+            weights.get("template_mismatch", 0.10) * template_confidence_score
         )
         
         return MorphScoreResult(
@@ -54,6 +64,8 @@ class DecisionService:
             ocr_alignment_error_score=ocr_alignment_error_score,
             logo_mismatch_score=logo_mismatch_score,
             watermark_mismatch_score=watermark_mismatch_score,
+            structure_anomaly_score=structure_anomaly_score,
+            template_confidence_score=template_confidence_score,
         )
 
     def make_decision(
@@ -77,6 +89,14 @@ class DecisionService:
         
         if morph_score.watermark_mismatch_score > 0.3:
             issues.append("Watermark mismatch or missing")
+        
+        if hasattr(morph_score, 'structure_anomaly_score'):
+            if morph_score.structure_anomaly_score > 0.4:
+                issues.append("Document structure anomaly detected (Bayesian analysis)")
+        
+        if hasattr(morph_score, 'template_confidence_score'):
+            if morph_score.template_confidence_score > 0.5:
+                issues.append("Template mismatch detected via recursive model")
         
         if validation_result.mismatches:
             issues.extend(validation_result.mismatches)

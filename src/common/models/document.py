@@ -124,6 +124,8 @@ class MorphScoreResult(BaseModel):
     ocr_alignment_error_score: float = 0.0
     logo_mismatch_score: float = 0.0
     watermark_mismatch_score: float = 0.0
+    structure_anomaly_score: float = 0.0
+    template_confidence_score: float = 0.0
 
 
 class DocumentAnalysisResult(BaseModel):
@@ -137,6 +139,7 @@ class DocumentAnalysisResult(BaseModel):
     layout_result: Optional[LayoutResult] = None
     detected_issues: list[str] = Field(default_factory=list)
     processing_time_ms: int = 0
+    forensic_report: Optional[dict] = None
 
 
 class DecisionRequest(BaseModel):

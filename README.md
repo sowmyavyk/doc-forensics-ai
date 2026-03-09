@@ -1,105 +1,93 @@
-# DocCheck - Document Tampering Detection System
+# DocCheck - State-of-the-Art Document Forgery Detection System
 
-Production-grade document tampering detection using ML + RAG following RALM patterns from research.
+Production-grade document forgery detection using transformer-based architectures, multi-modal fusion, and agentic AI.
 
-## Architecture (RALM-based)
+## Architecture Overview
 
 ```
+Document Upload
+     ↓
 ┌─────────────────────────────────────────────────────────────────┐
-│                      Document Upload                            │
+│  Scanner Service (DocTr + deepdoctection)                      │
+│  - Deep learning-based deskewing                              │
+│  - Document enhancement                                        │
+│  - Perspective correction                                      │
 └─────────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
+     ↓
 ┌─────────────────────────────────────────────────────────────────┐
-│  Phase 1: Scanner Service                                       │
-│  ┌─────────────┐  ┌──────────────┐  ┌─────────────────────┐   │
-│  │ Image Norm  │─▶│Edge Detection│─▶│Perspective Correct. │   │
-│  └─────────────┘  └──────────────┘  └─────────────────────┘   │
+│  Layout Service (LayoutLMv3 + Transformers)                    │
+│  - Semantic layout analysis                                    │
+│  - Instance segmentation (titles, tables, figures)           │
+│  - Reading order detection                                     │
 └─────────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
+     ↓
 ┌─────────────────────────────────────────────────────────────────┐
-│  Phase 2: Layout Service (LayoutLMv3)                          │
-│  ┌────────────┐  ┌──────────────┐  ┌────────────────────┐      │
-│  │Text Regions│  │Handwriting   │  │ Logo Detection    │      │
-│  └────────────┘  └──────────────┘  └────────────────────┘      │
+│  OCR Service (EasyOCR + LayoutLM)                            │
+│  - Text extraction with bounding boxes                        │
+│  - Structure understanding                                     │
+│  - Handwriting detection                                       │
 └─────────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
+     ↓
 ┌─────────────────────────────────────────────────────────────────┐
-│  Phase 3: Tamper Detection (ML Model)                          │
-│  ┌────────────┐  ┌──────────────┐  ┌────────────────────┐      │
-│  │ Texture    │  │ Frequency    │  │ Noise Analysis    │      │
-│  │ Analysis   │  │ Analysis     │  │                    │      │
-│  └────────────┘  └──────────────┘  └────────────────────┘      │
+│  Tamper Detection (DocForgeNet + PatchViT)                   │
+│  - Dual cross-stream fusion (CNN + Transformer)              │
+│  - DCT frequency features                                     │
+│  - Cross-linear attention fusion                              │
+│  - Texture, noise, frequency analysis                         │
 └─────────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
+     ↓
 ┌─────────────────────────────────────────────────────────────────┐
-│  Phase 4: RAG-Based Validation (RALM Patterns)                 │
-│  ┌─────────────────────────────────────────────────────────┐   │
-│  │  RAG Engine                                             │   │
-│  │  ┌────────────┐  ┌─────────────┐  ┌─────────────────┐  │   │
-│  │  │ BM25       │  │ Dense       │  │ Hybrid          │  │   │
-│  │  │ Retriever  │  │ Retriever   │  │ Retriever       │  │   │
-│  │  └────────────┘  └─────────────┘  └─────────────────┘  │   │
-│  │         │               │               │            │   │
-│  │         └───────────────┼───────────────┘            │   │
-│  │                         ▼                            │   │
-│  │              Knowledge Base Index                   │   │
-│  └─────────────────────────────────────────────────────────┘   │
+│  Signature Verification (YOLO + Siamese)                      │
+│  - YOLO11 for signature localization                          │
+│  - Siamese network for verification                           │
+│  - Explainable AI (Integrated Gradients)                      │
 └─────────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
+     ↓
 ┌─────────────────────────────────────────────────────────────────┐
-│  Phase 5: Decision Engine                                      │
-│  ┌─────────────────────────────────────────────────────────┐   │
-│  │ MorphScore = 0.35*tamper + 0.25*texture + 0.20*OCR     │   │
-│  │           + 0.10*logo + 0.10*watermark                  │   │
-│  └─────────────────────────────────────────────────────────┘   │
+│  Multi-Modal Fusion Layer                                     │
+│  - Visual + Textual + Frequency + Structure features          │
+│  - Cross-modal attention                                       │
 └─────────────────────────────────────────────────────────────────┘
+     ↓
+┌─────────────────────────────────────────────────────────────────┐
+│  Agentic AI System                                            │
+│  - Orchestrator Agent (workflow coordination)                 │
+│  - Verification Agent (cross-checking)                        │
+│  - Explainability Agent (human-readable reports)             │
+│  - Learning Agent (improves over time)                        │
+└─────────────────────────────────────────────────────────────────┘
+     ↓
+┌─────────────────────────────────────────────────────────────────┐
+│  GraphQL Database Layer                                       │
+│  - Template storage                                            │
+│  - Analysis history                                            │
+│  - Agent memory system                                         │
+└─────────────────────────────────────────────────────────────────┘
+     ↓
+     Final Decision (APPROVED / REJECTED / NEEDS_REVIEW)
 ```
 
-## RAG Module (Following RALM Paper)
+## Key Technologies
 
-Based on "Retrieval-Augmented Language Models" research paper patterns:
+| Component | Technology | Provider |
+|-----------|------------|----------|
+| Scanner Enhancement | DocTr, deepdoctection | Academic |
+| Layout Analysis | LayoutLMv3, SwinDocSegmenter | HuggingFace |
+| OCR | EasyOCR + LayoutLM | HuggingFace |
+| Tamper Detection | DocForgeNet, PatchViT | Custom Implementation |
+| Signature Verification | YOLO11 + Siamese Network | Ultralytics + Custom |
+| Multi-Modal Fusion | Cross-Modal Attention | Custom |
+| Database | GraphQL (Ariadne-style) | Custom |
+| AI Agents | VILLAIN/Terminators patterns | Custom |
 
-### Retrieval Methods
+## Features
 
-```python
-from src.rag.engine import KnowledgeBaseRAG
-from src.common.models.rag import RetrievalMethod
-
-# BM25 (Sparse Retrieval) - Section 4.1
-rag = KnowledgeBaseRAG()
-rag.set_knowledge_base(kb)
-
-# Dense (Embedding-based) - Section 4.2
-template, conf = rag.retrieve_document_template('pan_card', features)
-
-# Hybrid (BM25 + Dense) - Section 4.3
-rules = rag.validate_with_retrieved_rules('pan_card', features)
-```
-
-### Components
-
-| Component | File | Description |
-|-----------|------|-------------|
-| BM25 Retriever | `rag/bm25_retriever.py` | Sparse retrieval with TF-IDF |
-| Dense Retriever | `rag/dense_retriever.py` | Embedding-based similarity |
-| Hybrid Retriever | `rag/hybrid_retriever.py` | Combined scoring |
-| RAG Engine | `rag/engine.py` | Orchestrates retrieval |
-
-## Services
-
-| Service | Phase | Description |
-|---------|-------|-------------|
-| document-service | 0 | Upload & storage |
-| scanner-service | 1 | Image normalization |
-| layout-service | 2 | LayoutLMv3 detection |
-| tamper-service | 3 | ML + texture analysis |
-| knowledge-service | 4 | Template storage |
-| decision-service | 5 | Morph score engine |
+- **Transformer-based Layout Analysis**: Uses LayoutLMv3 for semantic understanding of document structure
+- **DocForgeNet Tamper Detection**: Dual-stream CNN + Transformer with DCT frequency features
+- **Signature Verification**: YOLO-based detection + Siamese network verification with explanations
+- **Multi-Modal Fusion**: Combines visual, textual, frequency, and structure features
+- **Agentic AI**: Multi-agent system with verification, explanation, and continuous learning
+- **GraphQL Database**: Complete audit trail, template management, agent memory
 
 ## Quick Start
 
@@ -111,29 +99,111 @@ pip install -r requirements.txt
 uvicorn src.main:app --reload
 
 # API Endpoints
-POST /upload          # Upload document
-POST /analyze/{id}    # Run full pipeline
-GET  /health          # Health check
+POST /upload              # Upload document
+POST /analyze/{id}        # Run full pipeline
+POST /agent/analyze       # Agentic AI analysis
+POST /template/train      # Train template
+GET  /health              # Health check
 ```
+
+## API Endpoints
+
+### Document Operations
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/upload` | POST | Upload document |
+| `/analyze/{id}` | POST | Full pipeline analysis |
+| `/document/{id}` | GET | Get analysis result |
+| `/document/{id}` | DELETE | Delete document |
+
+### Template Management
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/template/train` | POST | Train on template image |
+| `/template/analyze` | POST | Analyze with template |
+| `/template/list` | GET | List trained templates |
+
+### Agentic AI
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/agent/analyze` | POST | Agentic AI analysis |
+| `/agent/learning` | GET | Get learned patterns |
+
+### Individual Services
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/services/tamper` | POST | Standalone tamper detection |
+| `/services/signature` | POST | Signature verification |
+| `/services/layout` | POST | Layout analysis |
+| `/services/ocr` | POST | Text extraction |
+
+### Database
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/db/templates` | GET | List templates |
+| `/db/analyses` | GET | List analyses |
+| `/db/stats` | GET | System statistics |
+
+## Document Type Support
+
+- PAN Card
+- Aadhar Card
+- Passport
+- Driver's License
+- Bank Statement
+- Custom Templates (user-uploaded)
+
+## Morph Score Calculation
+
+```
+morph_score = 
+  0.25 × tamper_model +
+  0.15 × texture_anomaly +
+  0.10 × ocr_alignment_error +
+  0.10 × logo_mismatch +
+  0.05 × watermark_mismatch +
+  0.25 × fusion_score +
+  0.10 × signature_score
+```
+
+Decision: If morph_score > 0.6 → REJECTED
 
 ## Configuration
 
 Edit `config/config.yaml` to adjust:
 - Weights for morph score calculation
-- RAG retrieval method (BM25/Dense/Hybrid)
-- ML model settings
+- Model settings (device, batch size)
+- Scanner preprocessing options
 
-## RAG Query Types
+## Models
 
-```python
-from src.common.models.rag import QueryType
+### Pre-trained Models Used
+- `microsoft/layoutlmv3-base` - Layout understanding
+- `google/vit-base-patch16-224` - Vision Transformer (optional)
+- EasyOCR - Text extraction
+- YOLO11n - Object detection (optional)
 
-# Template lookup - find matching document template
-QueryType.TEMPLATE_LOOKUP
+### Custom Models
+- DocForgeNet - Dual-stream tamper detection
+- PatchViT - Lightweight forgery detector (69K params)
+- SiameseNetwork - Signature verification
 
-# Rule validation - retrieve security rules
-QueryType.RULE_VALIDATION
+## Installation Requirements
 
-# Similarity search - find similar documents
-QueryType.SIMILARITY_SEARCH
+```txt
+fastapi
+uvicorn
+torch
+transformers
+opencv-python
+numpy
+scipy
+scikit-image
+easyocr
+ultralytics
+pydantic
 ```
+
+## License
+
+MIT License
