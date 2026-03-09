@@ -26,52 +26,10 @@ Given a document image (PAN card, Aadhaar, passport, etc.), DocCheck:
 
 ## 🧩 Architecture
 
-```
-Document Image
-      ↓
-┌─────────────────────────────────────────────────────────────────┐
-│  Scanner Service  →  deskew + perspective correct + enhance    │
-│  (deepdoctection / OpenCV CLAHE fallback)                      │
-└─────────────────────────────────────────────────────────────────┘
-      ↓
-┌─────────────────────────────────────────────────────────────────┐
-│  Layout Service  →  semantic region detection                   │
-│  (LayoutLMv3 / deepdoctection / OpenCV fallback)               │
-└─────────────────────────────────────────────────────────────────┘
-      ↓
-┌─────────────────────────────────────────────────────────────────┐
-│  OCR Service  →  text + bounding boxes + alignment error       │
-│  (EasyOCR + LayoutLMv3)                                        │
-└─────────────────────────────────────────────────────────────────┘
-      ↓
-┌─────────────────────────────────────────────────────────────────┐
-│  Tamper Detection  →  pixel-level forgery mask                 │
-│  (DocForgeNet: CNN + ViT dual-stream + DCT frequency)          │
-│  (PatchViT lightweight fallback — 69K params, AUC 0.97)        │
-└─────────────────────────────────────────────────────────────────┘
-      ↓
-┌─────────────────────────────────────────────────────────────────┐
-│  Signature Verification  →  detect + verify + explain          │
-│  (YOLO11 localization + Siamese network + gradient saliency)   │
-└─────────────────────────────────────────────────────────────────┘
-      ↓
-┌─────────────────────────────────────────────────────────────────┐
-│  Multi-Modal Fusion  →  visual + text + frequency + structure  │
-│  (Cross-modal attention network)                               │
-└─────────────────────────────────────────────────────────────────┘
-      ↓
-┌─────────────────────────────────────────────────────────────────┐
-│  Forensic Report Generator  →  human-readable anomaly report   │
-│  (Per-region: type, severity, confidence, location, evidence)  │
-└─────────────────────────────────────────────────────────────────┘
-      ↓
-┌─────────────────────────────────────────────────────────────────┐
-│  Agentic AI System  →  autonomous verdict                      │
-│  Orchestrator → Verifier → Explainer → Learning Agent         │
-└─────────────────────────────────────────────────────────────────┘
-      ↓
-   APPROVED ✅  /  REJECTED ❌  /  NEEDS REVIEW ⚠️
-```
+<p align="center">
+  <img src="docs/architecture.png" alt="DocForensics AI Architecture" width="520" />
+</p>
+
 
 ---
 
