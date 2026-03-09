@@ -97,7 +97,7 @@ Document Image
 
 ```bash
 # Clone the repo
-git clone https://github.com/sowmyavyk/doccheck.git
+git clone https://github.com/sowmyavyk/doc-forensics-ai.git
 cd doccheck
 
 # Install dependencies
