@@ -1,4 +1,4 @@
-# 🔍 DocCheck — AI-Powered Document Forgery Detection
+# 🔍 doc-forensics-ai — AI-Powered Document Forgery Detection
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.10+-blue?style=for-the-badge&logo=python" />
@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/Status-Active-brightgreen?style=for-the-badge" />
 </p>
 
-> **DocCheck** is a production-grade document forgery detection system that uses **transformer-based architectures**, **multi-modal fusion**, and an **agentic AI pipeline** to detect tampered KYC and financial documents with detailed forensic reports.
+> **doc-forensics-ai** is a production-grade document forgery detection system that uses **transformer-based architectures**, **multi-modal fusion**, and an **agentic AI pipeline** to detect tampered KYC and financial documents with detailed forensic reports.
 
 ---
 
@@ -56,7 +56,7 @@ Given a document image (PAN card, Aadhaar, passport, etc.), DocCheck:
 ```bash
 # Clone the repo
 git clone https://github.com/sowmyavyk/doc-forensics-ai.git
-cd doccheck
+cd doc-forensics-ai
 
 # Install dependencies
 pip install -r requirements.txt
