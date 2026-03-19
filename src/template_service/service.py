@@ -304,7 +304,34 @@ class TemplateTrainer:
             data = json.load(f)
         
         for doc_type, template_data in data.items():
-            logger.info("template_loaded", document_type=doc_type)
+            try:
+                # Reconstruct TrainedTemplate from saved data
+                features_data = template_data.get("features", {})
+                
+                # Recreate TemplateFeatures
+                features = TemplateFeatures(
+                    document_type=features_data.get("document_type", doc_type),
+                    image_hash=features_data.get("image_hash", ""),
+                    text_regions=features_data.get("text_regions", []),
+                    logo_position=tuple(features_data.get("logo_position")) if features_data.get("logo_position") else None,
+                    watermark_position=tuple(features_data.get("watermark_position")) if features_data.get("watermark_position") else None,
+                    color_histogram=np.array(features_data.get("color_histogram", [])),
+                    edge_density=float(features_data.get("edge_density", 0)),
+                    structure_hierarchy=features_data.get("structure_hierarchy", {}),
+                    image_size=tuple(features_data.get("image_size", [0, 0])),
+                )
+                
+                # Create TrainedTemplate
+                template = TrainedTemplate(
+                    document_type=doc_type,
+                    features=features,
+                    sample_count=template_data.get("sample_count", 1),
+                )
+                
+                self.templates[doc_type] = template
+                logger.info("template_loaded", document_type=doc_type, sample_count=template.sample_count)
+            except Exception as e:
+                logger.error("template_load_failed", document_type=doc_type, error=str(e))
 
 
 class DocumentTypeClassifier:

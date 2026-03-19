@@ -445,7 +445,7 @@ async def analyze_layout(file: UploadFile = File(...)):
 @app.post("/forensic/analyze")
 async def forensic_analysis(
     file: UploadFile = File(...),
-    document_type: str = File("unknown")
+    document_type: str = Form("unknown")
 ):
     """Generate detailed forensic report with anomaly explanations"""
     global pipeline
@@ -464,6 +464,8 @@ async def forensic_analysis(
         
         with open(filepath, "wb") as f:
             f.write(contents)
+        
+        logger.info("forensic_request", document_type=document_type)
         
         report = await pipeline.generate_forensic_report(
             image_path=str(filepath),

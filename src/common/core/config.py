@@ -9,6 +9,8 @@ from pydantic_settings import BaseSettings
 
 
 class AppConfig(BaseSettings):
+    model_config = {"extra": "ignore"}
+    
     name: str = "DocCheck"
     version: str = "1.0.0"
     environment: str = Field(default="production", validation_alias="APP_ENV")
@@ -16,6 +18,8 @@ class AppConfig(BaseSettings):
 
 
 class ServerConfig(BaseSettings):
+    model_config = {"extra": "ignore"}
+    
     host: str = "0.0.0.0"
     port: int = 8000
     workers: int = 4
@@ -23,12 +27,16 @@ class ServerConfig(BaseSettings):
 
 
 class DocumentServiceConfig(BaseSettings):
+    model_config = {"extra": "ignore"}
+    
     max_file_size_mb: int = 50
     allowed_formats: list[str] = ["jpg", "jpeg", "png", "pdf", "webp"]
     storage_path: str = "./data/uploads"
 
 
 class ScannerServiceConfig(BaseSettings):
+    model_config = {"extra": "ignore"}
+    
     min_resolution: int = 300
     target_resolution: int = 600
     edge_detection_threshold: int = 100
@@ -36,6 +44,8 @@ class ScannerServiceConfig(BaseSettings):
 
 
 class LayoutServiceConfig(BaseSettings):
+    model_config = {"extra": "ignore"}
+    
     model_name: str = "microsoft/layoutlmv3-base"
     confidence_threshold: float = 0.7
     text_detection_enabled: bool = True
@@ -43,6 +53,8 @@ class LayoutServiceConfig(BaseSettings):
 
 
 class TamperServiceConfig(BaseSettings):
+    model_config = {"extra": "ignore"}
+    
     model_path: str = "./models/tamper_detector.pt"
     confidence_threshold: float = 0.5
     texture_analysis_enabled: bool = True
@@ -50,11 +62,15 @@ class TamperServiceConfig(BaseSettings):
 
 
 class KnowledgeServiceConfig(BaseSettings):
+    model_config = {"extra": "ignore"}
+    
     data_path: str = "./data/knowledge_base"
     cache_ttl_seconds: int = 3600
 
 
 class DecisionServiceConfig(BaseSettings):
+    model_config = {"extra": "ignore"}
+    
     weights: dict[str, float] = {
         "tamper_model": 0.35,
         "texture_anomaly": 0.25,
@@ -66,24 +82,46 @@ class DecisionServiceConfig(BaseSettings):
 
 
 class MLConfig(BaseSettings):
+    model_config = {"extra": "ignore"}
+    
     device: str = "cuda"
     batch_size: int = 8
     num_workers: int = 4
 
 
 class LoggingConfig(BaseSettings):
+    model_config = {"extra": "ignore"}
+    
     level: str = "INFO"
     format: str = "json"
     output: str = "stdout"
 
 
 class SentryConfig(BaseSettings):
+    model_config = {"extra": "ignore"}
+    
     dsn: str = ""
     environment: str = "production"
 
 
 class DatabaseConfig(BaseSettings):
-    url: str = "sqlite:///./data/doccheck.db"
+    model_config = {"extra": "ignore"}
+    
+    # PostgreSQL configuration
+    host: str = "localhost"
+    port: int = 5432
+    username: str = "doccheck"
+    password: str = "doccheck_password"
+    name: str = "doccheck"
+    
+    # Build URL from parts
+    @property
+    def url(self) -> str:
+        return f"postgresql+asyncpg://{self.username}:{self.password}@{self.host}:{self.port}/{self.name}"
+    
+    @property
+    def sync_url(self) -> str:
+        return f"postgresql://{self.username}:{self.password}@{self.host}:{self.port}/{self.name}"
 
 
 class Config(BaseSettings):
@@ -103,6 +141,8 @@ class Config(BaseSettings):
     class Config:
         env_file = ".env"
         env_file_encoding = "utf-8"
+        extra = "ignore"
+        case_sensitive = False
 
 
 @lru_cache

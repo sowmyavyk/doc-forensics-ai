@@ -51,6 +51,13 @@ class PipelineOrchestrator:
         self.forensic_service = ForensicReportService()
         self.template_analyzer = TemplateAnalyzer(TemplateTrainer())
         
+        # Load templates from disk if available
+        try:
+            self.template_analyzer.trainer.load_templates()
+            logger.info("templates_loaded", count=len(self.template_analyzer.trainer.templates))
+        except Exception as e:
+            logger.warning("templates_load_failed", error=str(e))
+        
         logger.info("pipeline_orchestrator_initialized")
     
     async def process_document(
@@ -181,13 +188,79 @@ class PipelineOrchestrator:
             document_type
         )
         
-        # Generate forensic report
+        # Get template features if available
+        template_features_dict = None
+        template_info = None
+        
+        # Try to get template features from trained templates
+        try:
+            template = self.template_analyzer.trainer.templates.get(document_type)
+            if template:
+                # Convert TemplateFeatures to dict for forensic service
+                tf = template.features
+                template_features_dict = {
+                    "document_type": tf.document_type,
+                    "text_regions": tf.text_regions,
+                    "logo_position": tf.logo_position,
+                    "watermark_position": tf.watermark_position,
+                    "color_histogram": tf.color_histogram.tolist() if hasattr(tf.color_histogram, 'tolist') else tf.color_histogram,
+                    "edge_density": float(tf.edge_density),
+                    "structure_hierarchy": tf.structure_hierarchy,
+                    "image_size": tf.image_size,
+                    "has_logo": tf.logo_position is not None,
+                    "has_watermark": tf.watermark_position is not None,
+                    "template_samples": template.sample_count,
+                }
+                template_info = {
+                    "document_type": template.document_type,
+                    "sample_count": template.sample_count,
+                    "trained": True,
+                }
+                logger.info("template_features_loaded", document_type=document_type, samples=template.sample_count)
+            else:
+                logger.info("no_template_found", document_type=document_type)
+        except Exception as e:
+            logger.warning("template_features_error", error=str(e))
+        
+        # Generate forensic report WITH template features for comparison
         report = await self.forensic_service.generate_report(
             image_path=normalized_path,
             document_type=document_type,
             ocr_result=ocr_result,
             layout_result=layout_result,
+            template_features=template_features_dict,
         )
+        
+        # Get OCR text for cognitive reasoning
+        ocr_text = ""
+        template_ocr_text = None
+        if ocr_result and hasattr(ocr_result, 'text'):
+            ocr_text = ocr_result.text
+        
+        # Get template OCR text if available
+        if template_features_dict:
+            # Try to get stored OCR text from template
+            try:
+                template_obj = self.template_analyzer.trainer.templates.get(document_type)
+                if template_obj and hasattr(template_obj, 'features_list') and template_obj.features_list:
+                    # Could store OCR text during training
+                    pass
+            except:
+                pass
+        
+        # Perform cognitive reasoning
+        cognitive_result = await self.forensic_service.cognitive_reasoner.analyze(
+            image_path=normalized_path,
+            ocr_text=ocr_text,
+            template_ocr_text=template_ocr_text,
+            anomalies=report.anomalies
+        )
+        
+        # If cognitive reasoning says needs review, update decision
+        if cognitive_result.get("needs_review") and report.decision == "APPROVED":
+            # Downgrade to NEEDS_REVIEW if cognitive reasoning found issues
+            report.decision = "NEEDS_REVIEW"
+            report.summary = f"Document needs manual verification. {cognitive_result.get('explanation', '')}"
         
         return {
             "decision": report.decision,
@@ -206,4 +279,11 @@ class PipelineOrchestrator:
                 for a in report.anomalies
             ],
             "analysis_details": report.analysis_details,
+            "template_info": template_info,
+            "cognitive_analysis": {
+                "logical_consistency": cognitive_result.get("logical_consistency", []),
+                "perceptual_anomalies": cognitive_result.get("perceptual_anomalies", []),
+                "explanation": cognitive_result.get("explanation", ""),
+                "confidence": cognitive_result.get("confidence", 0.5),
+            },
         }

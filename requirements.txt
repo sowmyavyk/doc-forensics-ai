@@ -25,3 +25,11 @@ pyyaml>=6.0
 easyocr>=1.7.0
 ultralytics>=8.0.0
 deepdoctection>=0.4.0
+
+# PostgreSQL
+asyncpg>=0.29.0
+sqlalchemy[asyncio]>=2.0.0
+psycopg2-binary>=2.9.9
+
+# Fuzzy matching
+rapidfuzz>=3.0.0
