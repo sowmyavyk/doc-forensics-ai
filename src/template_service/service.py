@@ -293,43 +293,42 @@ class TemplateTrainer:
         logger.info("templates_saved", path=save_path)
     
     def load_templates(self, path: str = None):
-        """Load templates from disk"""
-        load_path = path or str(self.storage_path / "templates.json")
+        """Load templates from disk - scans folder structure for trained templates"""
+        templates_dir = Path(self.storage_path)
         
-        if not Path(load_path).exists():
-            logger.warning("templates_file_not_found", path=load_path)
+        if not templates_dir.exists():
+            logger.warning("templates_dir_not_found", path=str(templates_dir))
             return
         
-        with open(load_path, 'r') as f:
-            data = json.load(f)
-        
-        for doc_type, template_data in data.items():
+        for doc_dir in templates_dir.iterdir():
+            if not doc_dir.is_dir():
+                continue
+            
+            doc_type = doc_dir.name
+            sample_files = sorted([f for f in doc_dir.iterdir() if f.suffix.lower() in ['.jpg', '.jpeg', '.png', '.pdf']])
+            
+            if not sample_files:
+                continue
+            
+            logger.info("loading_template", document_type=doc_type, samples=len(sample_files))
+            
             try:
-                # Reconstruct TrainedTemplate from saved data
-                features_data = template_data.get("features", {})
+                for sample_file in sample_files:
+                    # Use sync version - extract features directly
+                    features = self._extract_features(str(sample_file), doc_type)
+                    
+                    if doc_type in self.templates:
+                        self.templates[doc_type].add_sample(features)
+                    else:
+                        template = TrainedTemplate(
+                            document_type=doc_type,
+                            features=features,
+                            sample_count=1,
+                            features_list=[features]
+                        )
+                        self.templates[doc_type] = template
                 
-                # Recreate TemplateFeatures
-                features = TemplateFeatures(
-                    document_type=features_data.get("document_type", doc_type),
-                    image_hash=features_data.get("image_hash", ""),
-                    text_regions=features_data.get("text_regions", []),
-                    logo_position=tuple(features_data.get("logo_position")) if features_data.get("logo_position") else None,
-                    watermark_position=tuple(features_data.get("watermark_position")) if features_data.get("watermark_position") else None,
-                    color_histogram=np.array(features_data.get("color_histogram", [])),
-                    edge_density=float(features_data.get("edge_density", 0)),
-                    structure_hierarchy=features_data.get("structure_hierarchy", {}),
-                    image_size=tuple(features_data.get("image_size", [0, 0])),
-                )
-                
-                # Create TrainedTemplate
-                template = TrainedTemplate(
-                    document_type=doc_type,
-                    features=features,
-                    sample_count=template_data.get("sample_count", 1),
-                )
-                
-                self.templates[doc_type] = template
-                logger.info("template_loaded", document_type=doc_type, sample_count=template.sample_count)
+                logger.info("template_loaded", document_type=doc_type, sample_count=len(sample_files))
             except Exception as e:
                 logger.error("template_load_failed", document_type=doc_type, error=str(e))
 

@@ -14,7 +14,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Optional
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
@@ -103,7 +103,7 @@ async def analyze_document(document_id: str, use_agentic: bool = False):
     if not image_path:
         raise HTTPException(status_code=404, detail="Document not found")
     
-    result = await pipeline.process_document(document_id, image_path, use_agentic)
+    result = await pipeline.process_document(document_id, image_path)
     
     return AnalyzeResponse(
         document_id=result.document_id,
@@ -142,78 +142,44 @@ async def delete_document(document_id: str):
 
 # ============== Template Management ==============
 
-@app.post("/template/train")
-async def train_template(
-    file: UploadFile = File(...),
-    document_type: str = File(...)
+@app.post("/template/train-batch")
+async def train_template_batch(
+    document_type: str = Form(...),
+    files: list[UploadFile] = File(...)
 ):
-    """Upload template images to train the model"""
+    """Train template with multiple sample images"""
     global pipeline
     
     if pipeline is None:
         raise HTTPException(status_code=503, detail="Service not initialized")
     
     try:
-        contents = await file.read()
+        doc_name = document_type.strip().replace(' ', '_')
+        template_dir = Path(f"./data/templates/{doc_name}")
+        template_dir.mkdir(parents=True, exist_ok=True)
         
-        upload_dir = Path("./data/templates")
-        upload_dir.mkdir(parents=True, exist_ok=True)
-        
-        filename = f"{document_type}_{hash(contents)}.jpg"
-        filepath = upload_dir / filename
-        
-        with open(filepath, "wb") as f:
-            f.write(contents)
-        
-        template = await pipeline.template_analyzer.trainer.train_on_template(
-            str(filepath), 
-            document_type
-        )
+        for i, file in enumerate(files):
+            contents = await file.read()
+            ext = file.filename.split('.')[-1] if '.' in file.filename else 'jpg'
+            filename = f"sample_{str(i + 1).zfill(3)}.{ext}"
+            filepath = template_dir / filename
+            
+            with open(filepath, "wb") as f:
+                f.write(contents)
+            
+            await pipeline.template_analyzer.trainer.train_on_template(str(filepath), doc_name)
         
         pipeline.template_analyzer.trainer.save_templates()
         
         return {
             "status": "success",
-            "message": f"Template trained for {document_type}",
-            "document_type": document_type,
-            "sample_count": template.sample_count,
-            "templates_available": pipeline.template_analyzer.trainer.get_trained_templates()
+            "document_type": doc_name,
+            "sample_count": len(files),
+            "saved_to": str(template_dir)
         }
         
     except Exception as e:
         logger.error("template_training_failed", error=str(e))
-        raise HTTPException(status_code=400, detail=str(e))
-
-
-@app.post("/template/analyze")
-async def analyze_with_template(
-    file: UploadFile = File(...),
-    document_type: str = File(None)
-):
-    """Analyze document using trained templates"""
-    global pipeline
-    
-    if pipeline is None:
-        raise HTTPException(status_code=503, detail="Service not initialized")
-    
-    try:
-        contents = await file.read()
-        
-        upload_dir = Path("./data/templates")
-        upload_dir.mkdir(parents=True, exist_ok=True)
-        
-        filename = f"analyze_{hash(contents)}.jpg"
-        filepath = upload_dir / filename
-        
-        with open(filepath, "wb") as f:
-            f.write(contents)
-        
-        result = await pipeline.template_analyzer.analyze(str(filepath), document_type)
-        
-        return result
-        
-    except Exception as e:
-        logger.error("template_analysis_failed", error=str(e))
         raise HTTPException(status_code=400, detail=str(e))
 
 
@@ -228,6 +194,33 @@ async def list_templates():
     return {
         "templates": pipeline.template_analyzer.trainer.get_trained_templates()
     }
+
+
+@app.delete("/template/delete/{document_type}")
+async def delete_template(document_type: str):
+    """Delete a trained template"""
+    global pipeline
+    
+    if pipeline is None:
+        raise HTTPException(status_code=503, detail="Service not initialized")
+    
+    try:
+        doc_name = document_type.strip().replace(' ', '_')
+        
+        if doc_name in pipeline.template_analyzer.trainer.templates:
+            del pipeline.template_analyzer.trainer.templates[doc_name]
+            pipeline.template_analyzer.trainer.save_templates()
+        
+        template_dir = Path(f"./data/templates/{doc_name}")
+        if template_dir.exists():
+            import shutil
+            shutil.rmtree(template_dir)
+        
+        return {"status": "success", "document_type": doc_name}
+        
+    except Exception as e:
+        logger.error("template_delete_failed", error=str(e))
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 # ============== Agentic AI Analysis ==============

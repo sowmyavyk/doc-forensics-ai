@@ -249,7 +249,7 @@ class PipelineOrchestrator:
                 pass
         
         # Perform cognitive reasoning
-        cognitive_result = await self.forensic_service.cognitive_reasoner.analyze(
+        cognitive_result = self.forensic_service.cognitive_reasoner.analyze(
             image_path=normalized_path,
             ocr_text=ocr_text,
             template_ocr_text=template_ocr_text,

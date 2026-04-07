@@ -1,0 +1,419 @@
+{
+	"info": {
+		"_postman_id": "doccheck-api-collection",
+		"name": "DocCheck API - Document Forgery Detection",
+		"description": "Postman collection for DocCheck document forgery detection API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8000"
+		}
+	],
+	"item": [
+		{
+			"name": "Health Check",
+			"item": [
+				{
+					"name": "Health",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/health",
+							"host": ["{{baseUrl}}"],
+							"path": ["health"]
+						},
+						"description": "Check if the API is running"
+					},
+					"response": []
+				},
+				{
+					"name": "Root",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/",
+							"host": ["{{baseUrl}}"],
+							"path": [""]
+						},
+						"description": "Get API root info"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Document Upload & Analysis",
+			"item": [
+				{
+					"name": "Upload Document",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.collectionVariables.set(\"document_id\", jsonData.document_id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": []
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/upload",
+							"host": ["{{baseUrl}}"],
+							"path": ["upload"]
+						},
+						"description": "Upload a document for analysis"
+					},
+					"response": []
+				},
+				{
+					"name": "Analyze Document by ID",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/analyze/{{document_id}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["analyze", "{{document_id}}"]
+						},
+						"description": "Run full pipeline analysis on uploaded document"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Document Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/document/{{document_id}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["document", "{{document_id}}"]
+						},
+						"description": "Get document analysis result"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Document",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/document/{{document_id}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["document", "{{document_id}}"]
+						},
+						"description": "Delete an uploaded document"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Forensic Analysis",
+			"item": [
+				{
+					"name": "Generate Forensic Report",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": []
+								},
+								{
+									"key": "document_type",
+									"value": "pan_card",
+									"description": "Document type (pan_card, aadhaar_card, passport, driving_license, bank_statement)"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/forensic/analyze",
+							"host": ["{{baseUrl}}"],
+							"path": ["forensic", "analyze"]
+						},
+						"description": "Generate detailed forensic report with anomaly explanations"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Agentic AI Analysis",
+			"item": [
+				{
+					"name": "Agent Analysis",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": []
+								},
+								{
+									"key": "document_type",
+									"value": "pan_card",
+									"description": "Optional document type"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/agent/analyze",
+							"host": ["{{baseUrl}}"],
+							"path": ["agent", "analyze"]
+						},
+						"description": "Analyze document using agentic AI system"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Agent Learning Patterns",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/agent/learning",
+							"host": ["{{baseUrl}}"],
+							"path": ["agent", "learning"]
+						},
+						"description": "Get agent learning patterns and improvements"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Template Management",
+			"item": [
+				{
+					"name": "Train Template",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": []
+								},
+								{
+									"key": "document_type",
+									"value": "pan_card",
+									"description": "Document type to train"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/template/train",
+							"host": ["{{baseUrl}}"],
+							"path": ["template", "train"]
+						},
+						"description": "Train template from genuine document"
+					},
+					"response": []
+				},
+				{
+					"name": "Analyze with Template",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": []
+								},
+								{
+									"key": "document_type",
+									"value": "pan_card",
+									"description": "Optional document type"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/template/analyze",
+							"host": ["{{baseUrl}}"],
+							"path": ["template", "analyze"]
+						},
+						"description": "Analyze document using trained templates"
+					},
+					"response": []
+				},
+				{
+					"name": "List Templates",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/template/list",
+							"host": ["{{baseUrl}}"],
+							"path": ["template", "list"]
+						},
+						"description": "List all trained templates"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Individual Services",
+			"item": [
+				{
+					"name": "Tamper Detection",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": []
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/services/tamper",
+							"host": ["{{baseUrl}}"],
+							"path": ["services", "tamper"]
+						},
+						"description": "Detect tampering in document"
+					},
+					"response": []
+				},
+				{
+					"name": "Signature Verification",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": []
+								},
+								{
+									"key": "document_type",
+									"value": "pan_card",
+									"description": "Document type"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/services/signature",
+							"host": ["{{baseUrl}}"],
+							"path": ["services", "signature"]
+						},
+						"description": "Verify signature in document"
+					},
+					"response": []
+				},
+				{
+					"name": "Layout Analysis",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": []
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/services/layout",
+							"host": ["{{baseUrl}}"],
+							"path": ["services", "layout"]
+						},
+						"description": "Analyze document layout"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Database API",
+			"item": [
+				{
+					"name": "List Templates",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/db/templates",
+							"host": ["{{baseUrl}}"],
+							"path": ["db", "templates"]
+						},
+						"description": "List templates from database"
+					},
+					"response": []
+				},
+				{
+					"name": "List Analyses",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/db/analyses",
+							"host": ["{{baseUrl}}"],
+							"path": ["db", "analyses"]
+						},
+						"description": "List analyses from database"
+					},
+					"response": []
+				},
+				{
+					"name": "System Statistics",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/db/stats",
+							"host": ["{{baseUrl}}"],
+							"path": ["db", "stats"]
+						},
+						"description": "Get system statistics"
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}
