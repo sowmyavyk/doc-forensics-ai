@@ -10,7 +10,7 @@ from src.common.models.document import (
     BoundingBox,
     TextRegion,
 )
-from src.decision_service.service import DecisionService
+from src.rule_based.services.decision_service.service import DecisionService
 
 
 @pytest.fixture

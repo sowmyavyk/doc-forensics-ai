@@ -1,7 +1,7 @@
 import pytest
 from unittest.mock import MagicMock, patch
 
-from src.knowledge_service.service import KnowledgeService
+from src.rule_based.services.knowledge_service.service import KnowledgeService
 
 
 @pytest.fixture

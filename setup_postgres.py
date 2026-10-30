@@ -49,7 +49,7 @@ def create_database_if_not_exists():
 
 def setup_tables():
     """Setup database tables"""
-    from src.database_service.postgres_service import setup_database_sync
+    from src.common.database_service.postgres_service import setup_database_sync
     
     print("🔧 Creating database tables...")
     service = setup_database_sync()
@@ -58,7 +58,7 @@ def setup_tables():
 
 def drop_tables():
     """Drop all database tables"""
-    from src.database_service.postgres_service import setup_database_sync
+    from src.common.database_service.postgres_service import setup_database_sync
     
     print("⚠️  Dropping all database tables...")
     service = setup_database_sync()

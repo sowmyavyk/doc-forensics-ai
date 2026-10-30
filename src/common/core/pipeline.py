@@ -32,14 +32,14 @@ class PipelineOrchestrator:
         self.config = get_config()
         
         # Import all services
-        from src.document_service.service import DocumentService
-        from src.scanner_service.service import ScannerService
-        from src.layout_service.service import LayoutService
-        from src.tamper_service.service import TamperDetectionService
-        from src.ocr_service.service import OCRService
-        from src.signature_service.service import SignatureVerificationService
-        from src.forensic_service.service import ForensicReportService
-        from src.template_service.service import TemplateAnalyzer, TemplateTrainer
+        from src.rule_based.services.document_service.service import DocumentService
+        from src.rule_based.services.scanner_service.service import ScannerService
+        from src.rule_based.services.layout_service.service import LayoutService
+        from src.rule_based.services.tamper_service.service import TamperDetectionService
+        from src.rule_based.services.ocr_service.service import OCRService
+        from src.rule_based.services.signature_service.service import SignatureVerificationService
+        from src.rule_based.services.forensic_service.service import ForensicReportService
+        from src.rule_based.services.template_service.service import TemplateAnalyzer, TemplateTrainer
         
         # Initialize services
         self.document_service = DocumentService()

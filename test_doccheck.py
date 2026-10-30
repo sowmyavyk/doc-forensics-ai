@@ -20,7 +20,7 @@ async def test_forensic_service():
     print("TESTING FORENSIC SERVICE")
     print("=" * 60)
     
-    from src.forensic_service.service import ForensicReportService
+    from src.rule_based.services.forensic_service.service import ForensicReportService
     from src.common.models.document import TextRegion, BoundingBox
     
     # Create a test image (simple document)
@@ -116,7 +116,7 @@ async def test_template_service():
     print("TESTING TEMPLATE SERVICE")
     print("=" * 60)
     
-    from src.template_service.service import TemplateTrainer, TemplateAnalyzer
+    from src.rule_based.services.template_service.service import TemplateTrainer, TemplateAnalyzer
     import cv2
     import numpy as np
     

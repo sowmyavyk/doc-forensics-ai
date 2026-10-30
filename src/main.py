@@ -21,20 +21,19 @@ from pydantic import BaseModel
 
 from src.common.core.config import get_config
 from src.common.core.logging import get_logger, setup_logging
-from src.common.core.pipeline import PipelineOrchestrator
 from src.common.models.document import DocumentAnalysisResult
+from src.api import rule_based_router, agentic_router
+from src.rule_based import rule_based_runner
 
 setup_logging()
 logger = get_logger(__name__)
 
-pipeline: Optional[PipelineOrchestrator] = None
+pipeline = rule_based_runner.orchestrator
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    global pipeline
     logger.info("application_starting")
-    pipeline = PipelineOrchestrator()
     logger.info("application_started")
     yield
     logger.info("application_shutdown")
@@ -54,6 +53,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(rule_based_router)
+app.include_router(agentic_router)
 
 
 class AnalyzeResponse(BaseModel):
@@ -295,7 +297,7 @@ async def get_agent_learning():
 
 # ============== GraphQL Database API ==============
 
-from src.database_service.service import GraphQLService
+from src.common.database_service.service import GraphQLService
 
 graphql_db = GraphQLService()
 
